@@ -3,6 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-5.0+-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![Database](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A Django-based community platform that connects college students from the same hometown or district. CityMate helps students discover trusted peers, verify their identity, coordinate travel plans and help requests on a unified community board, build trust through peer endorsements, and message each other directly.
 
@@ -72,6 +73,7 @@ CityMate/
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
+├── LICENSE
 ├── README.md
 ├── citymate/                  # Django project configuration
 │   ├── settings.py
@@ -210,4 +212,4 @@ Sign in to the Django Admin panel at [http://127.0.0.1:8000/admin/](http://127.0
 
 ## License
 
-This project does not currently include a license file. Add a `LICENSE` file (e.g., MIT) if you plan to distribute or accept external contributions.
+This project is licensed under the [MIT License](LICENSE) — © 2026 Mukul Singh Kushwaha.
