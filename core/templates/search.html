@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}— Search Students{% endblock %}
+{% block page_title %}Search Students{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Search Students</h1>
+</div>
+
+<div class="cm-card mb-4" style="max-width:600px">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-2">
+            <div class="col-md-4">
+                <div class="cm-form-group" style="margin-bottom:0">
+                    <label>Hometown</label>
+                    <input type="text" name="hometown" class="cm-input" placeholder="e.g. Agra">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cm-form-group" style="margin-bottom:0">
+                    <label>College</label>
+                    <input type="text" name="college" class="cm-input" placeholder="e.g. MNNIT">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="cm-form-group" style="margin-bottom:0">
+                    <label>Year</label>
+                    <input type="text" name="year" class="cm-input" placeholder="e.g. 2026">
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn-brand mt-3"><i class="ph ph-magnifying-glass"></i> Search</button>
+    </form>
+</div>
+
+{% if results is not None %}
+    {% if results %}
+        <div class="people-grid">
+            {% for profile in results %}
+            <div class="person-card">
+                {% if profile.profile_pic %}
+                    <img src="{{ profile.profile_pic.url }}" class="user-avatar" style="width:72px;height:72px" alt="av">
+                {% else %}
+                    <img src="{{ profile.avatar_url }}" class="user-avatar" style="width:72px;height:72px" alt="av">
+                {% endif %}
+                <div class="person-card-name">{{ profile.user.username }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+                    {% if profile.hometown %}
+                        <span class="badge-tag badge-brand">
+                            <i class="ph ph-map-pin"></i> {{ profile.hometown }}
+                            {% if profile.is_hometown_verified %}
+                                <i class="ph-fill ph-seal-check" style="color: #10b981; margin-left: 4px;" title="Verified Hometown"></i>
+                            {% endif %}
+                        </span>
+                    {% endif %}
+                    {% if profile.college %}
+                        <span class="badge-tag badge-success">
+                            <i class="ph ph-graduation-cap"></i> {{ profile.college }}
+                            {% if profile.is_college_verified %}
+                                <i class="ph-fill ph-seal-check" style="margin-left: 4px;" title="Verified College"></i>
+                            {% endif %}
+                        </span>
+                    {% endif %}
+                    {% if profile.year %}
+                        <span class="badge-tag badge-gray">{{ profile.year }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="ph ph-magnifying-glass"></i>
+            <h3>No students found</h3>
+            <p>Try different search terms.</p>
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

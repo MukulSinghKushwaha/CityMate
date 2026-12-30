@@ -1,0 +1,22 @@
+# Environments
+.env
+
+# Databases
+db.sqlite3
+
+# Media and uploads
+media/
+
+# Python caching
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

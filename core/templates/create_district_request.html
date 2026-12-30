@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}— Post District Request{% endblock %}
+{% block page_title %}Post a District Request{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Post a Request</h1>
+        <p>Ask for help from students in your hometown district</p>
+    </div>
+    <a href="{% url 'district_feed' %}" class="btn-outline"><i class="ph ph-arrow-left"></i> Back to Feed</a>
+</div>
+
+<div class="cm-card" style="max-width:540px">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="cm-form-group">
+            <label>What do you need help with?</label>
+            <textarea name="description" class="cm-input" rows="5"
+                      placeholder="Describe your request clearly. e.g. Need someone to bring my charger from home when they come back after weekend...">{{ form.description.value|default_if_none:'' }}</textarea>
+            {% for e in form.description.errors %}
+                <div style="color:var(--danger);font-size:12px">{{ e }}</div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn-brand" style="width:100%;justify-content:center;padding:12px">
+            <i class="ph ph-paper-plane-tilt"></i> Post Request
+        </button>
+    </form>
+</div>
+{% endblock %}

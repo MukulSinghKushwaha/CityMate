@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}— Outgoing Requests{% endblock %}
+{% block page_title %}Outgoing Requests{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Outgoing Requests</h1>
+        <p>Requests you've sent that are still pending</p>
+    </div>
+</div>
+
+{% if requests %}
+    {% for req in requests %}
+    <div class="feed-card">
+        {% if req.receiver.profile.profile_pic %}
+            <img src="{{ req.receiver.profile.profile_pic.url }}" class="user-avatar" alt="av">
+        {% else %}
+            <img src="{{ req.receiver.profile.avatar_url }}" class="user-avatar" alt="av">
+        {% endif %}
+        <div class="feed-card-body">
+            <div class="feed-card-title">{{ req.receiver.username }}</div>
+            <div class="feed-card-meta">
+                <span class="badge-tag badge-accent"><i class="ph ph-clock"></i> Pending</span>
+                {% if req.receiver.profile.hometown %}
+                    <span><i class="ph ph-map-pin"></i> {{ req.receiver.profile.hometown }}</span>
+                {% endif %}
+            </div>
+            <div class="feed-card-actions">
+                <form method="post" action="{% url 'cancel_request' req.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-danger-sm"><i class="ph ph-x-circle"></i> Cancel Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-paper-plane-tilt"></i>
+        <h3>No outgoing requests</h3>
+        <p>Send connection requests to hometown matches to grow your network.</p>
+        <a href="{% url 'matches' %}" class="btn-brand mt-3">Find Matches</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,172 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CityMate — Connect with students from your hometown and build a trusted campus network.">
+    <title>CityMate {% block title %}{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        // Prevent FOUC
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- AUTHENTICATED LAYOUT: Sidebar + Main -->
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <a href="{% url 'dashboard' %}">
+                <span class="logo-icon">🏙️</span>
+                <span class="logo-text">CityMate</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Navigate</div>
+            <a href="{% url 'profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %}active{% endif %}">
+                <i class="ph ph-user"></i>
+                <span>My Profile</span>
+            </a>
+            <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="ph ph-house"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'community_board' %}" class="nav-item {% if request.resolver_match.url_name == 'community_board' %}active{% endif %}">
+                <i class="ph ph-chalkboard-teacher"></i>
+                <span>Community Board</span>
+            </a>
+            <a href="{% url 'matches' %}" class="nav-item {% if request.resolver_match.url_name == 'matches' %}active{% endif %}">
+                <i class="ph ph-users"></i>
+                <span>Hometown Matches</span>
+            </a>
+            <a href="{% url 'my_connections' %}" class="nav-item {% if request.resolver_match.url_name == 'my_connections' %}active{% endif %}">
+                <i class="ph ph-link"></i>
+                <span>Connections</span>
+            </a>
+            <a href="{% url 'search' %}" class="nav-item {% if request.resolver_match.url_name == 'search' %}active{% endif %}">
+                <i class="ph ph-magnifying-glass"></i>
+                <span>Search Students</span>
+            </a>
+
+            <div class="nav-section-label mt-3">Requests</div>
+            <a href="{% url 'incoming_requests' %}" class="nav-item {% if request.resolver_match.url_name == 'incoming_requests' %}active{% endif %}">
+                <i class="ph ph-arrow-circle-down"></i>
+                <span>Incoming</span>
+            </a>
+            <a href="{% url 'outgoing_requests' %}" class="nav-item {% if request.resolver_match.url_name == 'outgoing_requests' %}active{% endif %}">
+                <i class="ph ph-arrow-circle-up"></i>
+                <span>Outgoing</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user-card" style="cursor: default;">
+                {% if user.profile.profile_pic %}
+                    <img src="{{ user.profile.profile_pic.url }}" class="sidebar-avatar" alt="avatar">
+                {% else %}
+                    <img src="{{ user.profile.avatar_url }}" class="sidebar-avatar" alt="avatar">
+                {% endif %}
+                <div>
+                    <div class="sidebar-username">{{ user.username }}</div>
+                    <div class="sidebar-role">{{ user.profile.college|default:"Student" }}</div>
+                </div>
+            </div>
+            <form method="post" action="{% url 'logout' %}" id="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn" title="Logout">
+                    <i class="ph ph-sign-out"></i>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- TOP BAR (Mobile + Notifications) -->
+    <div class="topbar">
+        <button class="sidebar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <i class="ph ph-list"></i>
+        </button>
+        <div class="topbar-title">{% block page_title %}CityMate{% endblock %}</div>
+        <div class="topbar-actions">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="notif-bell" style="border:none;background:none;cursor:pointer;padding:0;display:flex;" title="Toggle Dark Mode">
+                <i class="ph ph-moon" id="theme-icon"></i>
+            </button>
+
+            <a href="{% url 'notifications' %}" class="notif-bell">
+                <i class="ph ph-bell"></i>
+                {% if unread_count %}
+                    <span class="notif-badge">{{ unread_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+{% else %}
+<!-- UNAUTHENTICATED LAYOUT: Full page -->
+{% block public_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Theme toggle logic
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    
+    function updateIcon(theme) {
+        if (theme === 'dark') {
+            themeIcon.classList.replace('ph-moon', 'ph-sun');
+        } else {
+            themeIcon.classList.replace('ph-sun', 'ph-moon');
+        }
+    }
+    
+    if (themeToggle) {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        updateIcon(currentTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            let targetTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', targetTheme);
+            localStorage.setItem('theme', targetTheme);
+            updateIcon(targetTheme);
+        });
+    }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

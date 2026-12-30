@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}— Incoming Requests{% endblock %}
+{% block page_title %}Incoming Requests{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Incoming Requests</h1>
+        <p>Connection requests from other students</p>
+    </div>
+</div>
+
+{% if requests %}
+    {% for req in requests %}
+    <div class="feed-card">
+        {% if req.sender.profile.profile_pic %}
+            <img src="{{ req.sender.profile.profile_pic.url }}" class="user-avatar" alt="av">
+        {% else %}
+            <img src="{{ req.sender.profile.avatar_url }}" class="user-avatar" alt="av">
+        {% endif %}
+        <div class="feed-card-body">
+            <div class="feed-card-title">{{ req.sender.username }}</div>
+            <div class="feed-card-meta">
+                {% if req.sender.profile.hometown %}
+                    <span><i class="ph ph-map-pin"></i> {{ req.sender.profile.hometown }}</span>
+                {% endif %}
+                {% if req.sender.profile.college %}
+                    <span><i class="ph ph-graduation-cap"></i> {{ req.sender.profile.college }}</span>
+                {% endif %}
+            </div>
+            <div class="feed-card-actions">
+                <form method="post" action="{% url 'accept_request' req.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-success-sm"><i class="ph ph-check"></i> Accept</button>
+                </form>
+                <form method="post" action="{% url 'reject_request' req.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-danger-sm"><i class="ph ph-x"></i> Decline</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-envelope"></i>
+        <h3>No incoming requests</h3>
+        <p>When someone sends you a connection request, it will appear here.</p>
+    </div>
+{% endif %}
+{% endblock %}

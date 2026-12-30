@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}— Edit Profile{% endblock %}
+{% block page_title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Edit Profile</h1>
+        <p>Update your information so city-mates can find you</p>
+    </div>
+    <a href="{% url 'profile' %}" class="btn-outline"><i class="ph ph-arrow-left"></i> Back to Profile</a>
+</div>
+
+<div class="cm-card" style="max-width:600px">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}
+        <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #b91c1c; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+            <div style="font-weight: bold; margin-bottom: 8px; font-size: 16px; display: flex; align-items: center; gap: 6px;">
+                <i class="ph-fill ph-warning-circle"></i> Error Saving Profile
+            </div>
+            <p style="font-size: 14px; margin: 0;">Please correct the errors below.</p>
+        </div>
+        {% endif %}
+        <div class="cm-form-group">
+            <label for="id_hometown">Hometown / District</label>
+            <input type="text" id="id_hometown" name="hometown" class="cm-input"
+                   value="{{ form.hometown.value|default_if_none:'' }}" placeholder="e.g. Agra, Lucknow">
+            {% for e in form.hometown.errors %}<div style="color:var(--danger);font-size:12px">{{ e }}</div>{% endfor %}
+            {% if form.instance.is_hometown_verified %}
+                <div style="margin-top:6px; font-size:12px; color:#10b981; font-weight: 500;">
+                    <i class="ph-fill ph-seal-check"></i> Hometown is Verified
+                </div>
+            {% elif form.instance.id_document %}
+                <div style="margin-top:6px; font-size:12px; color:#f59e0b; font-weight: 500;">
+                    <i class="ph ph-clock"></i> ID under review
+                </div>
+            {% else %}
+                <div style="margin-top:6px; font-size:12px; color:var(--text-secondary);">
+                    Upload an ID to get verified (below)
+                </div>
+            {% endif %}
+        </div>
+        <div class="cm-form-group">
+            <label for="id_college">College / University</label>
+            <input type="text" id="id_college" name="college" class="cm-input"
+                   value="{{ form.college.value|default_if_none:'' }}" placeholder="e.g. MNNIT Allahabad">
+            {% for e in form.college.errors %}<div style="color:var(--danger);font-size:12px">{{ e }}</div>{% endfor %}
+            {% if form.instance.is_college_verified %}
+                <div style="margin-top:6px; font-size:12px; color:#10b981; font-weight: 500;">
+                    <i class="ph-fill ph-seal-check"></i> College is Verified
+                </div>
+            {% elif form.instance.college_id_document %}
+                <div style="margin-top:6px; font-size:12px; color:#f59e0b; font-weight: 500;">
+                    <i class="ph ph-clock"></i> ID under review
+                </div>
+            {% else %}
+                <div style="margin-top:6px; font-size:12px; color:var(--text-secondary);">
+                    Upload an ID to get verified (below)
+                </div>
+            {% endif %}
+        </div>
+        <div class="cm-form-group">
+            <label for="id_year">Passout Year</label>
+            <input type="text" id="id_year" name="year" class="cm-input"
+                   value="{{ form.year.value|default_if_none:'' }}" placeholder="e.g. 2026">
+            {% for e in form.year.errors %}<div style="color:var(--danger);font-size:12px">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="cm-form-group">
+            <label for="id_bio">Bio</label>
+            <textarea id="id_bio" name="bio" class="cm-input" rows="4"
+                      placeholder="Tell other students about yourself...">{{ form.bio.value|default_if_none:'' }}</textarea>
+            {% for e in form.bio.errors %}<div style="color:var(--danger);font-size:12px">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="cm-form-group">
+            <label for="id_profile_pic">Profile Picture</label>
+            {% if form.instance.profile_pic %}
+                <div style="margin-bottom:8px">
+                    <img src="{{ form.instance.profile_pic.url }}" class="user-avatar" alt="current pic">
+                    <span style="font-size:12px;color:var(--text-secondary);margin-left:8px">Current photo</span>
+                </div>
+            {% endif %}
+            <input type="file" id="id_profile_pic" name="profile_pic" accept="image/*"
+                   style="display:block;font-size:13px;color:var(--text-primary)">
+            {% for e in form.profile_pic.errors %}<div style="color:var(--danger);font-size:12px">{{ e }}</div>{% endfor %}
+        </div>
+        
+        <div class="cm-form-group" style="background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #e2e8f0; margin-top:24px;">
+            <label for="id_id_document" style="display:flex; align-items:center; gap:6px;">
+                <i class="ph ph-identification-card" style="font-size:18px;"></i> Hometown Verification <span style="color:var(--danger)">*</span>
+            </label>
+            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px; line-height: 1.5;">
+                <strong>Mandatory</strong>: You must verify your hometown using your Aadhaar.
+            </p>
+            {% if form.instance.is_aadhaar_verified %}
+                <div class="alert alert-success" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: #065f46; margin-bottom: 0; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                    <i class="ph-fill ph-check-circle" style="font-size: 20px;"></i> Aadhaar Verified! Your hometown is secure.
+                </div>
+            {% else %}
+                <a href="{% url 'verify_aadhaar' %}" class="btn-brand mb-3" style="display: block; text-align: center;"><i class="ph ph-fingerprint"></i> Verify using Aadhaar (Instant)</a>
+                
+
+            {% endif %}
+        </div>
+
+        <div class="cm-form-group" style="background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #e2e8f0; margin-top:16px;">
+            <label for="id_college_id_document" style="display:flex; align-items:center; gap:6px;">
+                <i class="ph ph-identification-card" style="font-size:18px;"></i> College Verification <span style="color:var(--danger)">*</span>
+            </label>
+            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px; line-height: 1.5;">
+                <strong>Step 1</strong>: Verify your College Email. <br>
+                <strong>Step 2</strong>: Upload your College ID Document.
+            </p>
+            {% if not form.instance.is_college_verified %}
+                <a href="{% url 'verify_college_email' %}" class="btn-brand mb-3" style="display: block; text-align: center;"><i class="ph ph-envelope-simple"></i> Verify using College Email (Instant)</a>
+                {% for e in form.college.errors %}<div style="color:var(--danger);font-size:12px;margin-top:8px;">{{ e }}</div>{% endfor %}
+            {% else %}
+                <div class="alert alert-success" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: #065f46; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                    <i class="ph-fill ph-check-circle" style="font-size: 20px;"></i> Email Verified! ({{ form.instance.college_email }})
+                </div>
+                
+                <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;">Upload College ID Card:</div>
+                {% if form.instance.college_id_document %}
+                    <div style="margin-bottom:8px; font-size:13px; color:var(--text-primary);">
+                        <i class="ph ph-file-text"></i> <a href="{{ form.instance.college_id_document.url }}" target="_blank">View uploaded document</a>
+                    </div>
+                {% endif %}
+                <input type="file" id="id_college_id_document" name="college_id_document" accept="image/*,.pdf"
+                       style="display:block;font-size:13px;color:var(--text-primary)">
+                {% for e in form.college_id_document.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px;">{{ e }}</div>{% endfor %}
+            {% endif %}
+        </div>
+        <button type="submit" class="btn-brand" style="width:100%;justify-content:center;padding:12px">
+            <i class="ph ph-floppy-disk"></i> Save Changes
+        </button>
+    </form>
+</div>
+{% endblock %}

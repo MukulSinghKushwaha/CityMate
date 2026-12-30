@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}— Post Travel Plan{% endblock %}
+{% block page_title %}Create Travel Plan{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Post a Travel Plan</h1>
+        <p>Let city-mates know you're heading home so they can send items or join you</p>
+    </div>
+    <a href="{% url 'travel_feed' %}" class="btn-outline"><i class="ph ph-arrow-left"></i> Back</a>
+</div>
+
+<div class="cm-card" style="max-width:560px">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="cm-form-group">
+                    <label>Travelling From (Origin)</label>
+                    <input type="text" name="origin" class="cm-input" placeholder="e.g. Allahabad" value="{{ form.origin.value|default_if_none:'' }}" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="cm-form-group">
+                    <label>Destination</label>
+                    <input type="text" name="destination" class="cm-input" placeholder="e.g. Agra" value="{{ form.destination.value|default_if_none:'' }}" required>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="cm-form-group">
+                    <label>Travel Date</label>
+                    <input type="date" name="travel_date" class="cm-input" value="{{ form.travel_date.value|default_if_none:'' }}" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="cm-form-group">
+                    <label>Capacity (kg)</label>
+                    <input type="number" name="capacity_kg" class="cm-input" placeholder="e.g. 5" step="0.5" min="0" value="{{ form.capacity_kg.value|default_if_none:'' }}" required>
+                </div>
+            </div>
+        </div>
+        <div class="cm-form-group">
+            <label>Notes (optional)</label>
+            <textarea name="notes" class="cm-input" rows="3" placeholder="e.g. Travelling by train, departing at 7pm...">{{ form.notes.value|default_if_none:'' }}</textarea>
+        </div>
+        <button type="submit" class="btn-brand" style="width:100%;justify-content:center;padding:12px">
+            <i class="ph ph-train"></i> Post Travel Plan
+        </button>
+    </form>
+</div>
+{% endblock %}

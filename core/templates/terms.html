@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}- Terms & Conditions{% endblock %}
+
+{% block public_content %}
+<div style="max-width: 800px; margin: 40px auto; padding: 20px; background: var(--bg-card); border-radius: 12px; box-shadow: var(--shadow-sm);">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="font-weight: 700; color: var(--text-main);">Terms and Conditions</h1>
+        <p style="color: var(--text-secondary);">Last updated: Today</p>
+    </div>
+
+    <div style="color: var(--text-main); line-height: 1.6;">
+        <h4 style="margin-top: 20px;">1. Acceptance of Terms</h4>
+        <p>By creating an account and using CityMate, you agree to abide by these Terms and Conditions. If you do not agree, please do not use our services.</p>
+
+        <h4 style="margin-top: 20px;">2. Platform Liability and Disclaimer</h4>
+        <p>CityMate is an educational networking platform designed to connect students from the same hometown. We facilitate connections, but we are <strong>not responsible or liable</strong> for any interactions, transactions, travel plans, or exchanges that occur between users.</p>
+        <p><strong>If you lose items, money, or experience any negative consequences resulting from interactions initiated on CityMate, the platform is not responsible.</strong> You interact with other users entirely at your own risk. Always exercise caution and use your best judgment when meeting people or sharing resources.</p>
+
+        <h4 style="margin-top: 20px;">3. User Conduct</h4>
+        <p>You agree to use CityMate respectfully. Harassment, spamming, fraudulent activities, or creating fake profiles (including bypassing our college email verification) will result in immediate termination of your account.</p>
+
+        <h4 style="margin-top: 20px;">4. Privacy</h4>
+        <p>We respect your privacy. The information you provide, including your verified college email and hometown, is used solely to facilitate platform features and improve your experience.</p>
+        
+        <div style="margin-top: 40px; text-align: center;">
+            <a href="{% url 'register' %}" class="btn-brand" style="text-decoration: none; padding: 10px 20px;">Return to Registration</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}— Verify Aadhaar{% endblock %}
+{% block page_title %}Aadhaar Verification{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="cm-card text-center" style="padding: 40px 20px;">
+            <div class="mb-4">
+                <i class="ph-fill ph-fingerprint" style="font-size: 64px; color: var(--brand);"></i>
+                <h3 style="font-weight: 800; margin-top: 16px;">Verify Your Identity</h3>
+                <p style="color: var(--text-secondary);">Upload an image of your Aadhaar. Our AI will automatically read it to verify your hometown.</p>
+            </div>
+
+            <!-- Upload Form -->
+            <form method="post" action="{% url 'verify_aadhaar' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="ocr_verify">
+                
+                <div class="form-group text-start mb-4">
+                    <label class="form-label" style="font-weight: 600;">Upload Aadhaar Image</label>
+                    <input type="file" name="aadhaar_image" class="form-control form-control-lg" accept="image/*" required>
+                    <div class="form-text mt-2"><i class="ph ph-lock-key"></i> Ensure the image is clear and the hometown text is legible.</div>
+                </div>
+                
+                <button type="submit" class="btn-brand w-100 btn-lg mb-3">Scan & Verify Hometown</button>
+            </form>
+
+            {% if show_manual %}
+            <!-- Manual Fallback Form -->
+            <div class="mt-4" style="border-top: 1px solid #e2e8f0; padding-top: 20px;">
+                <p style="color: var(--text-secondary); font-size: 14px;">Having trouble with the automated scan? You can submit your document for manual review by an administrator.</p>
+                <form method="post" action="{% url 'verify_aadhaar' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="manual_upload">
+                    <!-- The user will need to select the file again if it wasn't saved in session, so we provide an input -->
+                    <div class="form-group text-start mb-3">
+                        <input type="file" name="aadhaar_image" class="form-control" accept="image/*,.pdf" required>
+                    </div>
+                    <button type="submit" class="btn-outline w-100">Submit for Manual Review</button>
+                </form>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

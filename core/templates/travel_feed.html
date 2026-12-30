@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}— Travel Plans{% endblock %}
+{% block page_title %}Travel Plans{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🚆 Travel Plans</h1>
+        <p>Find travel buddies or someone to carry your items home</p>
+    </div>
+    <a href="{% url 'create_travel_plan' %}" class="btn-brand"><i class="ph ph-plus"></i> Add Travel Plan</a>
+</div>
+
+{% if plans %}
+    {% for plan in plans %}
+    <div class="feed-card">
+        {% if plan.creator.profile.profile_pic %}
+            <img src="{{ plan.creator.profile.profile_pic.url }}" class="user-avatar" alt="av">
+        {% else %}
+            <img src="{{ plan.creator.profile.avatar_url }}" class="user-avatar" alt="av">
+        {% endif %}
+        <div class="feed-card-body">
+            <div class="feed-card-title">
+                {{ plan.origin }} → {{ plan.destination }}
+            </div>
+            <div class="feed-card-meta" style="margin-top:4px;margin-bottom:6px">
+                <span><i class="ph ph-user"></i> {{ plan.creator.username }}</span>
+                <span><i class="ph ph-calendar"></i> {{ plan.travel_date }}</span>
+                <span><i class="ph ph-package"></i> Capacity: {{ plan.capacity_kg }} kg</span>
+                {% if plan.status == 'Open' %}
+                    <span class="badge-tag badge-success">Open</span>
+                {% else %}
+                    <span class="badge-tag badge-gray">Closed</span>
+                {% endif %}
+            </div>
+            {% if plan.notes %}
+                <div class="feed-card-desc">{{ plan.notes }}</div>
+            {% endif %}
+            <div class="feed-card-actions">
+                {% if plan.status == 'Open' and plan.creator != request.user %}
+                    <form method="post" action="{% url 'accept_travel_plan' plan.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-success-sm"><i class="ph ph-handshake"></i> Accept Offer</button>
+                    </form>
+                {% elif plan.creator == request.user %}
+                    <span class="badge-tag badge-brand">Your Plan</span>
+                {% endif %}
+                {% if plan.accepted_by %}
+                    <span class="text-muted-sm"> Accepted by {{ plan.accepted_by.username }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-train"></i>
+        <h3>No travel plans yet</h3>
+        <p>Post a travel plan when you're heading home so city-mates can coordinate.</p>
+        <a href="{% url 'create_travel_plan' %}" class="btn-brand mt-3"><i class="ph ph-plus"></i> Post Travel Plan</a>
+    </div>
+{% endif %}
+{% endblock %}

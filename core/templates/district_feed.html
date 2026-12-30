@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}— District Feed{% endblock %}
+{% block page_title %}District Feed{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>District Feed</h1>
+        <p>Help requests from students in your hometown district</p>
+    </div>
+    <a href="{% url 'create_district_request' %}" class="btn-brand"><i class="ph ph-plus"></i> Post Request</a>
+</div>
+
+{% if requests %}
+    {% for req in requests %}
+    <div class="feed-card">
+        {% if req.creator.profile.profile_pic %}
+            <img src="{{ req.creator.profile.profile_pic.url }}" class="user-avatar" alt="av">
+        {% else %}
+            <img src="{{ req.creator.profile.avatar_url }}" class="user-avatar" alt="av">
+        {% endif %}
+        <div class="feed-card-body">
+            <div class="feed-card-title">{{ req.creator.username }}</div>
+            <div class="feed-card-desc">{{ req.description }}</div>
+            <div class="feed-card-meta">
+                <span><i class="ph ph-map-pin"></i> {{ req.district }}</span>
+                <span><i class="ph ph-clock"></i> {{ req.created_at|timesince }} ago</span>
+                {% if req.status == 'Open' %}
+                    <span class="badge-tag badge-success">Open</span>
+                {% else %}
+                    <span class="badge-tag badge-gray">Closed</span>
+                {% endif %}
+            </div>
+            <div class="feed-card-actions">
+                {% if req.status == 'Open' and req.creator != request.user %}
+                    <form method="post" action="{% url 'accept_district_request' req.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-success-sm"><i class="ph ph-check"></i> Help Out</button>
+                    </form>
+                {% elif req.creator == request.user %}
+                    <span class="badge-tag badge-brand">Your Post</span>
+                {% endif %}
+                {% if req.accepted_by %}
+                    <span class="text-muted-sm"><i class="ph ph-user-check"></i> Accepted by {{ req.accepted_by.username }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-newspaper"></i>
+        <h3>Nothing in your district feed yet</h3>
+        <p>Be the first to post a request! Set your hometown in your profile first.</p>
+        <a href="{% url 'create_district_request' %}" class="btn-brand mt-3"><i class="ph ph-plus"></i> Post Request</a>
+    </div>
+{% endif %}
+{% endblock %}

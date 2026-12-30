@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}— Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p>All notifications marked as read when you visit this page</p>
+    </div>
+</div>
+
+<div class="cm-card" style="padding:0;overflow:hidden">
+    {% if notifs %}
+        {% for notif in notifs %}
+        <div class="notif-item">
+            <div class="notif-type-icon"
+                style="{% if notif.notif_type == 'connection_request' %}background:rgba(80,70,228,0.1){% elif notif.notif_type == 'connection_accepted' %}background:rgba(16,185,129,0.1){% else %}background:rgba(245,158,11,0.1){% endif %}">
+                {% if notif.notif_type == 'connection_request' %}🤝
+                {% elif notif.notif_type == 'connection_accepted' %}✅
+                {% elif notif.notif_type == 'new_message' %}💬
+                {% else %}🔔{% endif %}
+            </div>
+            <div class="notif-item-body">
+                <div class="notif-item-msg">{{ notif.message }}</div>
+                <div class="notif-item-time"><i class="ph ph-clock"></i> {{ notif.created_at|timesince }} ago</div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="ph ph-bell-slash"></i>
+            <h3>All caught up!</h3>
+            <p>You have no notifications right now.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

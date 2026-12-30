@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}— My District Requests{% endblock %}
+{% block page_title %}My District Requests{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My District Requests</h1>
+        <p>Requests you've posted to your hometown district</p>
+    </div>
+    <a href="{% url 'create_district_request' %}" class="btn-brand"><i class="ph ph-plus"></i> New Request</a>
+</div>
+
+{% if my_requests %}
+    {% for req in my_requests %}
+    <div class="feed-card">
+        <div class="stat-icon brand" style="flex-shrink:0"><i class="ph ph-clipboard-text"></i></div>
+        <div class="feed-card-body">
+            <div class="feed-card-desc">{{ req.description }}</div>
+            <div class="feed-card-meta mt-2">
+                <span><i class="ph ph-map-pin"></i> {{ req.district }}</span>
+                <span><i class="ph ph-clock"></i> {{ req.created_at|timesince }} ago</span>
+                {% if req.status == 'Open' %}
+                    <span class="badge-tag badge-success">Open</span>
+                {% else %}
+                    <span class="badge-tag badge-gray">Closed</span>
+                {% endif %}
+            </div>
+            {% if req.accepted_by %}
+                <div class="mt-2 text-muted-sm"><i class="ph ph-user-check"></i> Helped by: {{ req.accepted_by.username }}</div>
+            {% endif %}
+            <div class="feed-card-actions">
+                {% if req.status == 'Open' %}
+                    <form method="post" action="{% url 'delete_district_request' req.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger-sm" onclick="return confirm('Delete this request?')">
+                            <i class="ph ph-trash"></i> Delete
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-clipboard-text"></i>
+        <h3>No requests posted yet</h3>
+        <p>Post a district request when you need help from city-mates.</p>
+        <a href="{% url 'create_district_request' %}" class="btn-brand mt-3">Post Request</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}— My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="cm-card" style="padding:0;overflow:hidden">
+    <!-- Header Banner -->
+    <div class="profile-banner">
+        {% if profile.profile_pic %}
+            <img
+                src="{{ profile.profile_pic.url }}"
+                class="user-avatar-lg avatar-clickable"
+                alt="{{ profile.user.username }}'s photo"
+                title="Click to enlarge"
+                onclick="openLightbox('{{ profile.profile_pic.url }}', '{{ profile.user.username }}')"
+            >
+        {% else %}
+            <img
+                src="{{ profile.avatar_url }}"
+                class="user-avatar-lg avatar-clickable"
+                alt="{{ profile.user.username }}"
+                title="Click to enlarge"
+                onclick="openLightbox('{{ profile.avatar_url }}', '{{ profile.user.username }}')"
+            >
+        {% endif %}
+        <div class="profile-info">
+            <h2 style="display: flex; align-items: center; gap: 8px;">
+                {{ profile.user.username }}
+                {% if profile.is_aadhaar_verified %}
+                    <i class="ph-fill ph-check-circle" style="color: #10b981; font-size: 26px;" title="Aadhaar Verified"></i>
+                {% endif %}
+            </h2>
+            <div class="sub">{{ profile.user.email|default:"No email set" }}</div>
+            <div class="profile-badges">
+                {% if profile.hometown %}
+                    <span class="badge-tag badge-brand">
+                        <i class="ph ph-map-pin"></i> {{ profile.hometown }}
+                        {% if profile.is_hometown_verified %}
+                            <i class="ph-fill ph-seal-check" style="color: #10b981; margin-left: 4px;" title="Verified Hometown"></i>
+                        {% endif %}
+                    </span>
+                {% endif %}
+                {% if profile.college %}
+                    <span class="badge-tag badge-success">
+                        <i class="ph ph-graduation-cap"></i> {{ profile.college }}
+                        {% if profile.is_college_verified %}
+                            <i class="ph-fill ph-seal-check" style="margin-left: 4px;" title="Verified College"></i>
+                        {% endif %}
+                    </span>
+                {% endif %}
+                {% if profile.year %}
+                    <span class="badge-tag badge-accent"><i class="ph ph-calendar"></i> {{ profile.year }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div style="margin-left:auto; align-self: flex-start;">
+            <a href="{% url 'edit_profile' %}" class="btn-brand" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4);"><i class="ph ph-pencil"></i> Edit Profile</a>
+        </div>
+    </div>
+
+    <!-- Bio -->
+    <div style="padding:0 28px 28px">
+        <div class="cm-card-sm">
+            <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-secondary);margin-bottom:8px">Bio</div>
+            <p style="font-size:14px;color:var(--text-primary);line-height:1.7;margin:0">
+                {{ profile.bio|default:"No bio added yet. Click Edit Profile to tell others about yourself." }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================
+     LIGHTBOX MODAL
+     ============================== -->
+<div class="photo-lightbox-overlay" id="photoLightbox" onclick="closeLightbox(event)">
+    <button class="photo-lightbox-close" onclick="closeLightboxDirect()" title="Close">&times;</button>
+    <img src="" alt="Profile photo" class="photo-lightbox-img" id="lightboxImg">
+    <div class="photo-lightbox-name" id="lightboxName"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openLightbox(src, name) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxName').textContent = name;
+    document.getElementById('photoLightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(event) {
+    // close only if clicking the backdrop (not the image itself)
+    if (event.target === document.getElementById('photoLightbox')) {
+        closeLightboxDirect();
+    }
+}
+
+function closeLightboxDirect() {
+    document.getElementById('photoLightbox').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// Close with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightboxDirect();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}— Community Board{% endblock %}
+{% block page_title %}Community Board{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Hometown Community Board</h1>
+        <p>Connect, share events, and request help from city-mates.</p>
+    </div>
+    <a href="{% url 'create_community_post' %}" class="btn-brand"><i class="ph ph-plus"></i> Create Post</a>
+</div>
+
+<!-- Tabs -->
+<div class="mb-4" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+    <a href="?type=ALL" class="btn {% if filter_type == 'ALL' %}btn-brand{% else %}btn-outline{% endif %}">All</a>
+    <a href="?type=URGENT" class="btn {% if filter_type == 'URGENT' %}btn-danger{% else %}btn-outline{% endif %}"><i class="ph ph-warning-circle"></i> Urgent</a>
+    <a href="?type=EVENT" class="btn {% if filter_type == 'EVENT' %}btn-success{% else %}btn-outline{% endif %}">Events</a>
+    <a href="?type=TRAVEL" class="btn {% if filter_type == 'TRAVEL' %}btn-brand{% else %}btn-outline{% endif %}">Travel Plans</a>
+    <a href="?type=REQUEST" class="btn {% if filter_type == 'REQUEST' %}btn-accent{% else %}btn-outline{% endif %}">Requests</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        {% if posts %}
+            {% for post in posts %}
+            <div class="cm-card mb-4" style="border-left: 4px solid {% if post.is_urgent %}var(--danger){% elif post.post_type == 'EVENT' %}var(--success){% elif post.post_type == 'TRAVEL' %}#0ea5e9{% else %}var(--brand){% endif %};">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        {% if post.user.profile.profile_pic %}
+                            <img src="{{ post.user.profile.profile_pic.url }}" style="width: 40px; height: 40px; border-radius: 50%;">
+                        {% else %}
+                            <img src="{{ post.user.profile.avatar_url }}" style="width: 40px; height: 40px; border-radius: 50%;">
+                        {% endif %}
+                        <div>
+                            <div style="font-weight: 700;">{{ post.user.username }}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">{{ post.created_at|timesince }} ago</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap: 6px;">
+                        {% if post.is_urgent %}
+                            <span class="badge" style="background: rgba(239,68,68,0.1); color: var(--danger); font-weight: 700;">🚨 URGENT</span>
+                        {% endif %}
+                        <span class="badge" style="background: rgba(80,70,228,0.1); color: var(--brand); font-weight: 600;">{{ post.get_post_type_display }}</span>
+                    </div>
+                </div>
+                
+                <h4 style="font-weight: 800; font-size: 18px; margin-bottom: 8px; color: var(--text-primary);">{{ post.title }}</h4>
+                <p style="color: var(--text-secondary); line-height: 1.6;">{{ post.content }}</p>
+                
+                {% if post.post_type == 'EVENT' and post.event_date %}
+                    <div class="mt-3" style="background: var(--bg); padding: 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="ph ph-calendar-blank" style="color: var(--success); font-size: 20px;"></i>
+                        <strong style="color: var(--text-primary);">Event Date:</strong> <span style="color: var(--text-secondary);">{{ post.event_date|date:"F j, Y, P" }}</span>
+                    </div>
+                {% endif %}
+                
+                {% if post.post_type == 'TRAVEL' and post.travel_date %}
+                    <div class="mt-3" style="background: var(--bg); padding: 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="ph ph-train" style="color: #0ea5e9; font-size: 20px;"></i>
+                        <strong style="color: var(--text-primary);">Traveling On:</strong> <span style="color: var(--text-secondary);">{{ post.travel_date|date:"F j, Y" }}</span>
+                    </div>
+                {% endif %}
+                
+                {% if post.user != request.user %}
+                <div class="mt-4 pt-3 border-top d-flex gap-3">
+                    <a href="{% url 'chat' post.user.id %}" class="btn-brand" style="padding: 6px 16px; font-size: 13px;"><i class="ph ph-chat-circle"></i> Message</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="ph ph-chalkboard"></i>
+                <h3>No posts yet</h3>
+                <p>Be the first to post something for {{ request.user.profile.hometown }}!</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Optional sidebar for community guidelines or top users -->
+        <div class="cm-card">
+            <h4>Hometown Network: {{ request.user.profile.hometown|default:"Not Set" }}</h4>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 8px;">
+                This board is exclusively for students from your verified district. Keep it helpful, safe, and respectful!
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

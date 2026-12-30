@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}— Chat{% endblock %}
+{% block page_title %}Chat{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+    <!-- Chat header -->
+    <div class="chat-header">
+        <a href="{% url 'my_connections' %}" style="color:var(--text-secondary);font-size:22px;text-decoration:none"><i class="ph ph-arrow-left"></i></a>
+        {% if other_user.profile.profile_pic %}
+            <img src="{{ other_user.profile.profile_pic.url }}" class="user-avatar" alt="avatar">
+        {% else %}
+            <img src="{{ other_user.profile.avatar_url }}" class="user-avatar" alt="avatar">
+        {% endif %}
+        <div>
+            <div class="chat-header-name">{{ other_user.username }}</div>
+            <div class="chat-header-sub">● Connected</div>
+        </div>
+        <div style="flex:1"></div>
+    </div>
+
+    <!-- Chat messages -->
+    <div class="chat-body" id="chatBody">
+        {% if chat_messages %}
+            {% for msg in chat_messages %}
+                <div class="chat-bubble-row {% if msg.sender == user %}me{% else %}other{% endif %}">
+                    {% if msg.sender != user %}
+                        <img src="{{ msg.sender.profile.avatar_url }}" class="user-avatar" style="width:30px;height:30px;flex-shrink:0" alt="av">
+                    {% endif %}
+                    <div>
+                        <div class="chat-bubble-time {% if msg.sender == user %}text-center{% endif %}">
+                            {{ msg.timestamp|time:"H:i" }}
+                        </div>
+                        <div class="chat-bubble {% if msg.sender == user %}me{% else %}other{% endif %}">
+                            {{ msg.content }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align:center;color:var(--text-secondary);font-size:14px;margin:auto">
+                <i class="ph ph-chat-circle-dots" style="font-size:40px;display:block;margin-bottom:8px;opacity:0.3"></i>
+                Start the conversation with <strong>{{ other_user.username }}</strong>!
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Chat input -->
+    <form method="post" class="chat-input-area" id="chatForm">
+        {% csrf_token %}
+        <input type="text" name="message" class="chat-input" placeholder="Type a message..." autocomplete="off" id="chatInput" required>
+        <button type="submit" class="btn-brand" style="padding:10px 20px;border-radius:24px">
+            <i class="ph ph-paper-plane-tilt"></i>
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chatBody = document.getElementById('chatBody');
+    chatBody.scrollTop = chatBody.scrollHeight;
+</script>
+{% endblock %}

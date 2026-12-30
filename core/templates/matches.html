@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}— Hometown Matches{% endblock %}
+{% block page_title %}Hometown Matches{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Hometown Matches</h1>
+        <p>Students from your district — connect and grow your network</p>
+    </div>
+</div>
+
+{% if match_list %}
+    <div class="people-grid">
+        {% for item in match_list %}
+        <div class="person-card">
+            {% if item.profile.profile_pic %}
+                <img src="{{ item.profile.profile_pic.url }}" class="user-avatar" alt="avatar" style="width:72px;height:72px">
+            {% else %}
+                <img src="{{ item.profile.avatar_url }}" class="user-avatar" alt="avatar" style="width:72px;height:72px">
+            {% endif %}
+            <div class="person-card-name">{{ item.profile.user.username }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+                {% if item.profile.hometown %}
+                    <span class="badge-tag badge-brand">
+                        <i class="ph ph-map-pin"></i> {{ item.profile.hometown }}
+                        {% if item.profile.is_hometown_verified %}
+                            <i class="ph-fill ph-seal-check" style="color: #10b981; margin-left: 4px;" title="Verified Hometown"></i>
+                        {% endif %}
+                    </span>
+                {% endif %}
+                {% if item.profile.college %}
+                    <span class="badge-tag badge-success">
+                        <i class="ph ph-graduation-cap"></i> {{ item.profile.college }}
+                        {% if item.profile.is_college_verified %}
+                            <i class="ph-fill ph-seal-check" style="margin-left: 4px;" title="Verified College"></i>
+                        {% endif %}
+                    </span>
+                {% endif %}
+                {% if item.profile.year %}
+                    <span class="badge-tag badge-gray">{{ item.profile.year }}</span>
+                {% endif %}
+            </div>
+            {% if item.profile.bio %}
+                <p class="text-muted-sm" style="font-size:12px;max-width:200px">{{ item.profile.bio|truncatechars:70 }}</p>
+            {% endif %}
+            <div class="mt-2">
+                {% if item.status == "Pending" %}
+                    <span class="badge-tag badge-accent"><i class="ph ph-clock"></i> Request Pending</span>
+                {% elif item.status == "Accepted" %}
+                    <a href="{% url 'chat' item.profile.user.id %}" class="btn-brand" style="padding:7px 16px;font-size:13px">
+                        <i class="ph ph-chat"></i> Chat
+                    </a>
+                {% elif item.status == "Rejected" %}
+                    <span class="badge-tag badge-danger">Rejected</span>
+                {% else %}
+                    <form method="post" action="{% url 'send_request' item.profile.user.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-brand" style="padding:7px 16px;font-size:13px">
+                            <i class="ph ph-user-plus"></i> Connect
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-users-three"></i>
+        <h3>No matches yet</h3>
+        <p>Set your hometown in your profile to find students from your district.</p>
+        <a href="{% url 'edit_profile' %}" class="btn-brand mt-3"><i class="ph ph-pencil"></i> Edit Profile</a>
+    </div>
+{% endif %}
+{% endblock %}

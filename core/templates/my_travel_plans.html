@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}— My Travel Plans{% endblock %}
+{% block page_title %}My Travel Plans{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Travel Plans</h1>
+    <a href="{% url 'create_travel_plan' %}" class="btn-brand"><i class="ph ph-plus"></i> New Plan</a>
+</div>
+
+{% if plans %}
+    {% for plan in plans %}
+    <div class="feed-card">
+        <div class="stat-icon brand" style="flex-shrink:0"><i class="ph ph-train"></i></div>
+        <div class="feed-card-body">
+            <div class="feed-card-title">{{ plan.origin }} → {{ plan.destination }}</div>
+            <div class="feed-card-meta">
+                <span><i class="ph ph-calendar"></i> {{ plan.travel_date }}</span>
+                <span><i class="ph ph-package"></i> {{ plan.capacity_kg }} kg</span>
+                {% if plan.status == 'Open' %}
+                    <span class="badge-tag badge-success">Open</span>
+                {% else %}
+                    <span class="badge-tag badge-gray">Closed (Accepted by {{ plan.accepted_by.username }})</span>
+                {% endif %}
+            </div>
+            {% if plan.notes %}<div class="feed-card-desc mt-2">{{ plan.notes }}</div>{% endif %}
+            <div class="feed-card-actions">
+                {% if plan.status == 'Open' %}
+                    <form method="post" action="{% url 'delete_travel_plan' plan.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger-sm" onclick="return confirm('Delete this travel plan?')">
+                            <i class="ph ph-trash"></i> Delete
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-train"></i>
+        <h3>No travel plans yet</h3>
+        <p>Post a plan when you're heading home next time!</p>
+        <a href="{% url 'create_travel_plan' %}" class="btn-brand mt-3">Post Travel Plan</a>
+    </div>
+{% endif %}
+{% endblock %}

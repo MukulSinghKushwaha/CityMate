@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}— Create Post{% endblock %}
+{% block page_title %}Create Community Post{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Create Post</h1>
+        <p>Share with the {{ request.user.profile.hometown }} community.</p>
+    </div>
+    <a href="{% url 'community_board' %}" class="btn-outline"><i class="ph ph-arrow-left"></i> Back</a>
+</div>
+
+<div class="cm-card" style="max-width: 600px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label>Post Type</label>
+                {{ form.post_type }}
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    {{ form.is_urgent }}
+                    <label class="form-check-label" for="{{ form.is_urgent.id_for_label }}" style="color: var(--danger); font-weight: bold;">
+                        🚨 Mark as Urgent
+                    </label>
+                </div>
+            </div>
+            <div class="col-12">
+                <label>Title</label>
+                {{ form.title }}
+            </div>
+            <div class="col-12">
+                <label>Details</label>
+                {{ form.content }}
+            </div>
+            <div class="col-md-6" id="event-date-container">
+                <label>Event Date & Time (Optional)</label>
+                {{ form.event_date }}
+            </div>
+            <div class="col-md-6" id="travel-date-container">
+                <label>Travel Date (Optional)</label>
+                {{ form.travel_date }}
+            </div>
+        </div>
+        
+        <script>
+            // Simple JS to show/hide date fields based on post type
+            const postTypeSelect = document.getElementById('{{ form.post_type.id_for_label }}');
+            const eventContainer = document.getElementById('event-date-container');
+            const travelContainer = document.getElementById('travel-date-container');
+            
+            function updateFields() {
+                const val = postTypeSelect.value;
+                eventContainer.style.display = (val === 'EVENT') ? 'block' : 'none';
+                travelContainer.style.display = (val === 'TRAVEL') ? 'block' : 'none';
+            }
+            
+            if(postTypeSelect) {
+                postTypeSelect.addEventListener('change', updateFields);
+                updateFields(); // run on load
+            }
+            
+            // Apply CM input classes to form elements
+            document.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(el => {
+                el.classList.add('cm-input');
+            });
+        </script>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn-brand">Post to Community</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}— Verify College{% endblock %}
+{% block page_title %}College Verification{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="cm-card text-center" style="padding: 40px 20px;">
+            <div class="mb-4">
+                <i class="ph-fill ph-envelope-simple" style="font-size: 64px; color: var(--brand);"></i>
+                <h3 style="font-weight: 800; margin-top: 16px;">Verify Your College</h3>
+                <p style="color: var(--text-secondary);">We use your official college email (e.g. .edu.in, .org) to ensure a trusted student community.</p>
+            </div>
+
+            {% if not has_otp %}
+                <!-- STEP 1: Enter Email -->
+                <form method="post" action="{% url 'verify_college_email' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="send_otp">
+                    
+                    <div class="form-group text-start mb-4">
+                        <label class="form-label" style="font-weight: 600;">College Email Address</label>
+                        <input type="email" name="email" class="form-control form-control-lg" placeholder="student@college.edu.in" required>
+                        <div class="form-text mt-2"><i class="ph ph-lock-key"></i> We will never spam your inbox.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn-brand w-100 btn-lg">Send Verification Code</button>
+                </form>
+            {% else %}
+                <!-- STEP 2: Enter OTP -->
+                <div class="alert alert-success mb-4" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: #065f46;">
+                    <i class="ph ph-check-circle"></i> A verification code has been sent to <strong>{{ otp_email }}</strong>.
+                </div>
+                
+                <form method="post" action="{% url 'verify_college_email' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="verify_otp">
+                    
+                    <div class="form-group text-start mb-4">
+                        <label class="form-label" style="font-weight: 600;">Enter 6-Digit Code</label>
+                        <input type="text" name="otp" class="form-control form-control-lg text-center" placeholder="• • • • • •" maxlength="6" pattern="\d{6}" required style="letter-spacing: 8px; font-size: 24px; font-weight: 700;">
+                    </div>
+                    
+                    <button type="submit" class="btn-brand w-100 btn-lg mb-3">Verify & Continue</button>
+                </form>
+                
+                <form method="post" action="{% url 'verify_college_email' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="send_otp">
+                    <input type="hidden" name="email" value="{{ otp_email }}">
+                    <button type="submit" class="btn-outline w-100">Resend Code</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

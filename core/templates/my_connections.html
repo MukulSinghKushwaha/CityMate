@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}— My Connections{% endblock %}
+{% block page_title %}My Connections{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Connections</h1>
+        <p>Students you're connected with — click Chat to message them</p>
+    </div>
+    <a href="{% url 'matches' %}" class="btn-brand"><i class="ph ph-user-plus"></i> Find More</a>
+</div>
+
+{% if connection_users %}
+    <div class="people-grid">
+        {% for conn_user in connection_users %}
+        <div class="person-card">
+            {% if conn_user.profile.profile_pic %}
+                <img src="{{ conn_user.profile.profile_pic.url }}" class="user-avatar" style="width:72px;height:72px" alt="av">
+            {% else %}
+                <img src="{{ conn_user.profile.avatar_url }}" class="user-avatar" style="width:72px;height:72px" alt="av">
+            {% endif %}
+            <div class="person-card-name">{{ conn_user.username }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+                {% if conn_user.profile.hometown %}
+                    <span class="badge-tag badge-brand"><i class="ph ph-map-pin"></i> {{ conn_user.profile.hometown }}</span>
+                {% endif %}
+                {% if conn_user.profile.college %}
+                    <span class="badge-tag badge-success"><i class="ph ph-graduation-cap"></i> {{ conn_user.profile.college }}</span>
+                {% endif %}
+            </div>
+            <a href="{% url 'chat' conn_user.id %}" class="btn-brand mt-2" style="padding:8px 20px;font-size:13px">
+                <i class="ph ph-chat"></i> Chat
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="ph ph-link-break"></i>
+        <h3>No connections yet</h3>
+        <p>Find hometown matches and send connection requests to get started.</p>
+        <a href="{% url 'matches' %}" class="btn-brand mt-3"><i class="ph ph-users"></i> Find Matches</a>
+    </div>
+{% endif %}
+{% endblock %}
